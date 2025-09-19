@@ -22,8 +22,14 @@ bool hittable_list::hit(const ray& r, interval ray_interval, hit_record& rec) co
   double closest_position = ray_interval.max;
 
   for (const auto& object : objects) {
-    // TODO: Check if the ray hits the object, and update the hit record accordingly
-    
+    // Check if the ray hits the object, and update the hit record accordingly
+    if (object->hit(r, ray_interval, temp_record)) {
+      hit_something = true;
+      if (temp_record.t < closest_position) {
+        closest_position = temp_record.t;
+        rec = temp_record;
+      }
+    }
   }
 
   return hit_something;

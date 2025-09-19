@@ -4,6 +4,22 @@
 #include <objects/vec3.hpp>
 #include <randomizer.hpp>
 
+vec3 reflect(const vec3& v, const vec3& n) {
+    return v - 2 * dot(v, n) * n;
+}
+
+vec3 refract(const vec3& uv, const vec3& n, double etai_over_etat) {
+    double cos_theta = fmin(dot(-uv, n), 1.0);
+    vec3 r_out_perp = etai_over_etat * (uv + cos_theta * n);
+    vec3 r_out_parallel = -std::sqrt(fabs(1.0 - r_out_perp.length_squared())) * n;
+    return r_out_perp + r_out_parallel;
+}
+#include <cmath>
+#include <iostream>
+
+#include <objects/vec3.hpp>
+#include <randomizer.hpp>
+
 // vec3 Method Definitions
 double vec3::x() const {
   return e[0];
@@ -99,18 +115,22 @@ vec3 operator/(vec3 v, double t) {
 
 // vec3 utility functions
 double dot(const vec3& u, const vec3& v) {
-  // TODO: Write the dot product function
-  return 0.0;
+  // Dot product of two vectors
+  return u.x() * v.x() + u.y() * v.y() + u.z() * v.z();
 }
 
 vec3 cross(const vec3& u, const vec3& v) {
-  // TODO: Write the cross product function
-  return vec3(0, 0, 0);
+  // Cross product of two vectors
+  return vec3(
+    u.y() * v.z() - u.z() * v.y(),
+    u.z() * v.x() - u.x() * v.z(),
+    u.x() * v.y() - u.y() * v.x()
+  );
 }
 
 vec3 unit_vector(vec3 v) {
-  // TODO: Write the unit vector function
-  return vec3(0, 0, 0);
+  // Unit vector (normalize)
+  return v / v.length();
 }
 
 vec3 random_unit_vector() {
